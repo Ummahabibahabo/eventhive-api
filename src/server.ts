@@ -1,37 +1,15 @@
 import express, { type Application, type Request, type Response } from "express"
-import { Pool } from "pg"
+
 import bcrypt from "bcrypt"
+import config from "./config/env";
+import { initDB, pool } from "./config/db";
 const app:Application = express()
 const port = 8000
 // Middlerware
 app.use(express.json());
 app.set("json spaces", 4)
 // neon database url
-const pool = new Pool({
-    connectionString:"postgresql://neondb_owner:npg_XkeGb16lZoVO@ep-wandering-mud-bo66bsp8.c-11.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-    
-})
-const initDB = async () => { 
-   try {
-    await pool.query(`
-        CREATE TABLE IF NOT EXISTS users (
-            id SERIAL PRIMARY KEY,
-            name VARCHAR(255) NOT NULL,
-            email VARCHAR(255) UNIQUE NOT NULL,
-            password VARCHAR(255) NOT NULL,
-            role VARCHAR(255) NOT NULL DEFAULT 'attendee'
-                CHECK (role IN ('attendee', 'organizer')),
-            created_at TIMESTAMP DEFAULT NOW(),
-            updated_at TIMESTAMP DEFAULT NOW()
-        )
-    `)
-    console.log("Database connected successfully!!")
-} catch (error) {
-    console.log(error)
-}
-}
 initDB()
-console.log(initDB)
 app.get('/', (req:Request, res:Response) => {
     res.status(200).json({
         success: true,
@@ -59,14 +37,29 @@ app.post("/api/v1/auth/signup", async (req: Request, res: Response) => {
         });
 
     } catch (error) {
-        console.log(error);
-
         res.status(500).json({
             success: false,
             message: "Internal Server Error"
         });
     }
 });
-app.listen(port, () => {
-  console.log(`The server is running successfully on port ${port}`)
+app.get("/api/v1/auth/signup", async (req:Request, res:Response) => { 
+    try {
+        const result = await pool.query(`
+SELECT*FROM users`);
+ res.status(201).json({
+            success: true,
+            message: "User retrived successfully",
+            data: result.rows
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+})
+app.listen(config.port, () => {
+  console.log(`The server is running successfully on port ${config.port}`)
 })
