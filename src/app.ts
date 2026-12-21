@@ -2,10 +2,14 @@ import express, { type Application, type Request, type Response } from "express"
 
 import { initDB, pool } from "./config/db";
 import { authRouter } from "./modules/auth/auth.route";
+import { eventRouter } from "./modules/event/event.route";
+import globalErrorHandler from "./middleware/error.middleware";
 const app:Application = express()
 
 // Middlerware
 app.use(express.json());
+app.use(express.text());
+app.use(express.urlencoded({extended:true}))
 app.set("json spaces", 4)
 // neon database url
 initDB()
@@ -17,22 +21,7 @@ app.get('/', (req:Request, res:Response) => {
     })
 })
 app.use("/api/v1/auth",authRouter)
-app.get("/api/v1/auth/signup", async (req:Request, res:Response) => { 
-    try {
-        const result = await pool.query(`
-SELECT*FROM users`);
- res.status(201).json({
-            success: true,
-            message: "User retrived successfully",
-            data: result.rows
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Internal Server Error"
-        });
-    }
-})
-
+app.use("/api/v1/events",eventRouter)
+// Global Error
+app.use(globalErrorHandler)
 export default app

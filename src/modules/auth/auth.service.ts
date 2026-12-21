@@ -1,8 +1,11 @@
 
 import bcrypt from "bcrypt"
-import { pool } from "../config/db";
+
 import jwt from "jsonwebtoken";
-const createSignupUserIntoDB = async (payload:any) => { 
+import { pool } from "../../config/db";
+import type { ILogin, ISignup } from "../../type";
+import config from "../../config/env";
+const createSignupUserIntoDB = async (payload:ISignup) => { 
     const { name, email, password, role } = payload;
 
         // Password hash
@@ -16,7 +19,7 @@ const createSignupUserIntoDB = async (payload:any) => {
         return result
 }
 const createLoginUserIntoDB = async (
-    payload: { email: string; password: string }
+    payload: ILogin
 ) => {
     const { email, password } = payload;
 
@@ -41,12 +44,13 @@ const createLoginUserIntoDB = async (
 
     const jwtPayload = {
         id: user.rows[0].id,
+        name: user.rows[0].name,
+        email:user.rows[0].email,
         role: user.rows[0].role
     };
 
     const accessToken = jwt.sign(
-        jwtPayload,
-        "sdfghsddaddddddddd",
+        jwtPayload,config.jwt_secret ,
         { expiresIn: "1d" }
     );
 
@@ -60,6 +64,11 @@ const createLoginUserIntoDB = async (
         }
     };
 };
+const createGetAllUsersIntoDB = async () => { 
+     const result = await pool.query(`
+SELECT*FROM users`);
+return result
+}
 export const authService = {
-   createSignupUserIntoDB,createLoginUserIntoDB
+   createSignupUserIntoDB,createLoginUserIntoDB,createGetAllUsersIntoDB
 }

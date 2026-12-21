@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
-import { authService } from "../auth.service";
+import { authService } from "./auth.service";
+
 
 
 const createSignupUser = async (req: Request, res: Response) => {
@@ -26,7 +27,7 @@ const createLoginUser = async (req: Request, res: Response) => {
     try {
         const result = await authService.createLoginUserIntoDB(req.body);
 
-        res.status(200).json({
+        res.status(201).json({
             success: true,
             message: "Login successful",
             data: result
@@ -41,8 +42,23 @@ const createLoginUser = async (req: Request, res: Response) => {
         });
     }
 };
+const getAllUsers= async (req:Request, res:Response) => { 
+    try {
+        const result = await authService.createGetAllUsersIntoDB() ;
+ res.status(201).json({
+            success: true,
+            message: "User retrived successfully",
+            data: result.rows
+        });
 
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+}
 export const authController = {
     createSignupUser,
-    createLoginUser
+    createLoginUser,getAllUsers
 };
