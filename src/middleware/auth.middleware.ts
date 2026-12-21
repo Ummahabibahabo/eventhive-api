@@ -19,7 +19,7 @@ const auth = (...roles:UserRole[]) => {
     const decode = jwt.verify(token as string, config.jwt_secret)as JwtPayload
     console.log(decode)
     const user = await pool.query(`
-SELECT * FROM users WHERE email=$1`, [decode.email]);
+SELECT * FROM users WHERE id=$1`, [decode.id]);
     // console.log(user.rows[0])
     if (user.rowCount === 0) { 
          res.status(404).json({
@@ -27,13 +27,13 @@ SELECT * FROM users WHERE email=$1`, [decode.email]);
             message: "User Not Found!!", 
         });
         }
-        if (roles.length && !roles.includes(user.rows[0].role)) { 
- res.status(401).json({
-            success: false,
-            message: "Unauthorized access!!",
-            
-        });
+         if (roles.length && !roles.includes(user.rows[0].role)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden access!!",
+                });
         }
+            (req as any).userId=user.rows[0].id
      next();
 } 
    

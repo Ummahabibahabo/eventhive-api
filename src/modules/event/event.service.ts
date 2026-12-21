@@ -1,7 +1,11 @@
 import { pool } from "../../config/db";
 import type { IEvent } from "../../type";
 
-const eventIntoDb = async (payload: IEvent) => {
+const eventIntoDb = async (
+    payload: IEvent,
+    organizerId: number
+) => {
+
     const {
         title,
         description,
@@ -35,10 +39,11 @@ const eventIntoDb = async (payload: IEvent) => {
         total_seats,
         total_seats,
         price,
-        1
+        organizerId
     ]);
 
     return result.rows[0];
+
 };
 
 export const eventService = {
